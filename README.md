@@ -4,13 +4,40 @@ Protótipo de locações com backend Java/Spring Boot, banco PostgreSQL e interf
 
 ## Executar com Docker Compose
 
-Instale e inicie o Docker Desktop (ou outro mecanismo Docker). Na pasta do projeto, execute:
+Com o Docker aberto, entre na pasta do projeto e crie o arquivo de configuração:
+
+```sh
+cp .env.example .env
+```
+
+O `.env` é opcional. Sem ele, o Compose usa estes valores:
+
+| Variável | Finalidade | Padrão local |
+| --- | --- | --- |
+| `POSTGRES_DB` | Nome do banco de dados | `locadora` |
+| `POSTGRES_USER` | Usuário do PostgreSQL | `locadora` |
+| `POSTGRES_PASSWORD` | Senha do usuário do PostgreSQL | `locadora` |
+
+O Compose lê o `.env` automaticamente e passa os valores para o banco e o backend. Os valores do exemplo são para desenvolvimento local. O `.env` está no `.gitignore`; não publique suas senhas. Variáveis definidas no terminal têm prioridade sobre o arquivo.
+
+Inicie os serviços:
 
 ```sh
 docker compose up --build -d
 ```
 
-Em alguns Macs, o Docker Compose pode recusar a construção quando a pasta do projeto está em um caminho com acentos. Se isso acontecer, a partir da pasta do projeto construa as mesmas imagens em uma cópia temporária e inicie os serviços no projeto original:
+Acesse [http://localhost:8080](http://localhost:8080). O endereço do frontend está fixado na porta 8080 da máquina local; o PostgreSQL e a API se comunicam pela rede interna do Compose e não expõem portas ao computador. O backend aguarda o PostgreSQL ficar pronto. Na primeira execução há dez jogos de exemplo em quatro plataformas.
+
+Para verificar o estado e acompanhar os logs:
+
+```sh
+docker compose ps
+docker compose logs -f
+```
+
+Para parar os serviços, execute `docker compose down`. Os dados permanecem no volume `postgres-data`. O PostgreSQL usa as variáveis de inicialização apenas quando o volume está vazio. Se mudar os dados do `.env` depois de criar o banco, a conexão pode falhar. Para começar de novo **apagando os dados locais**, execute `docker compose down -v` e inicie os serviços novamente.
+
+Em alguns Macs, o Docker Compose pode recusar a construção quando a pasta do projeto está em um caminho com acentos. Nesse caso, a partir da pasta do projeto:
 
 ```sh
 mkdir -p /tmp/locadora-compose-build
@@ -19,11 +46,7 @@ rsync -a --exclude=.git ./ /tmp/locadora-compose-build/
 docker compose up --no-build -d
 ```
 
-Acesse [http://localhost:8080](http://localhost:8080). O Compose inicia PostgreSQL, backend e frontend; o backend aguarda o banco ficar pronto. O frontend encaminha chamadas à API internamente. Na primeira execução há dez jogos de exemplo em quatro plataformas: cadastre um cliente e registre uma locação com plataforma, quantidade e dias. O total definitivo é calculado no servidor.
-
-Para ver os logs, use `docker compose logs -f`. Para parar os serviços, use `docker compose down`. Os dados permanecem no volume Docker `postgres-data` após a parada. Para remover também os dados, use `docker compose down -v` (isso apaga o banco).
-
-As credenciais padrão são apenas para desenvolvimento local. É possível definir `POSTGRES_DB`, `POSTGRES_USER` e `POSTGRES_PASSWORD` em um arquivo `.env` antes da primeira inicialização. Alterar essas variáveis depois que o volume já foi criado não altera o usuário ou a senha existentes no banco; para começar novamente, é necessário remover o volume e seus dados.
+O Compose monta as variáveis `SPRING_DATASOURCE_URL`, `SPRING_DATASOURCE_USERNAME` e `SPRING_DATASOURCE_PASSWORD` do backend usando os dados acima. Fora do Compose, o backend usa os padrões de `application.properties` para conectar a um PostgreSQL local.
 
 ## Organização
 

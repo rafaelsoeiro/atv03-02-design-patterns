@@ -1,0 +1,18 @@
+# Java e Maven
+backend/target/
+backend/data/
+*.class
+
+# Node e Vite
+frontend/node_modules/
+frontend/dist/
+frontend/.npm-cache/
+
+# Ambiente local
+.idea/
+*.iml
+.DS_Store
+
+backend/dados/
+
+.env
